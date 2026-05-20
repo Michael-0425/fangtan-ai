@@ -2,188 +2,268 @@
 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/Michael-0425/fangtan-ai/pulls)
+[![CI](https://github.com/Michael-0425/fangtan-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/Michael-0425/fangtan-ai/actions/workflows/ci.yml)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.110+-009688.svg)](https://fastapi.tiangolo.com)
 
-> **AI-powered Chinese real estate analyst** — 用 AI 分析中国房产的智能助手
+> **AI 驱动的中国房产分析师** — CLI + Web API + LLM 深度分析，一份代码覆盖三种使用方式。
 
 ## 🚀 为什么需要 FangTan AI？
 
-现有房产工具要么只面向美国市场（Zillow/Redfin），要么只是简单的爬虫，**没有针对中国房地产市场的系统性分析工具**。
-
-FangTan AI 填补这个空白：
+现有房产工具要么只面向美国市场（Zillow / Redfin），要么只是简单的爬虫，**没有针对中国房地产市场的系统性分析工具**。
 
 | 特性 | 现有方案 | FangTan AI |
 |------|---------|-----------|
 | 中国市场 | ❌ 不支持 | ✅ 城市分级、学区评分、限购政策 |
-| 数据源 | 美国 (Zillow) | 中国 (贝壳/链家/安居客) |
 | 评分体系 | 通用 | 中国特色 (地段+学区+交通) |
 | 贷款计算 | 美国 mortgage | 中国 (商业+公积金+组合贷) |
-| AI 集成 | 部分有 | 深度集成 LLM 分析 |
+| LLM 集成 | 部分有 | ✅ OpenAI / DeepSeek / Qwen / Moonshot 一键切换 |
+| 部署形态 | CLI 或 SaaS | ✅ CLI + REST API + Docker |
 | 开源 | 部分闭源 | ✅ MIT 完全开源 |
 
-## ✨ 功能
+---
 
-### 📊 房产分析 (`fangtan analyze`)
-- 城市分级定位（一线/新一线/二线）
-- 市场价格对标分析
-- AI 购房建议
+## ✨ v0.2 新增
 
-### 💰 投资回报计算 (`fangtan invest`)
-- 毛/净收益率
-- 现金流分析
-- 5年持有期预测
-- ROI 年化计算
+- 🌐 **FastAPI Web 服务** — 4 个房产端点 + LLM 建议 + 多轮对话
+- 🤖 **OpenAI 兼容 LLM 层** — 同一份代码切换 OpenAI / DeepSeek / Qwen / Moonshot
+- ⚡ **SSE 流式输出** — 前端逐字渲染 AI 分析
+- 🐳 **Docker 化** — `docker compose up` 起 API + Redis
+- 🔑 **可选 API Key 鉴权 + 限流**（slowapi）
+- 📦 **可选 Redis 缓存** — LLM 响应缓存 24h
+- 📝 **结构化日志**（structlog，JSON 输出可选）
+- ✅ **CI/CD** — GitHub Actions 矩阵测试（Py 3.10/3.11/3.12）+ Docker 构建
+- 🧪 **30+ 测试用例**，未配置 LLM 也能在本地完整跑通
 
-### 🏦 房贷计算器 (`fangtan mortgage`)
-- 商业贷款 / 公积金贷款 / 组合贷款
-- 等额本息 vs 等额本金对比
-- LPR 利率自动参考
-
-### ⭐ 房产评分系统 (`fangtan score`)
-- 六维度综合评分（满分100）
-- 地段(25%) + 学区(20%) + 交通(15%) + 配套(10%) + 状况(15%) + 价值(15%)
-- A+ ~ D 等级评定
+---
 
 ## 📦 安装
 
 ```bash
-# 从源码安装
 git clone https://github.com/Michael-0425/fangtan-ai.git
 cd fangtan-ai
+
+# 开发安装（含测试工具）
 pip install -e ".[dev]"
 
-# 或直接使用
-cd fangtan-ai
-pip install -e .
+# 启用 Redis 缓存（可选）
+pip install -e ".[dev,redis]"
 ```
 
-## 🎮 快速开始
-
-### 1. 房产分析
+复制环境变量模板：
 
 ```bash
-# 分析北京朝阳一套 500万的 89平 两居室
+cp .env.example .env
+# 编辑 .env 填入 FANGTAN_OPENAI_API_KEY（可选，不填走规则引擎）
+```
+
+---
+
+## 🎮 CLI 用法
+
+### 房产分析
+
+```bash
 fangtan analyze --city 北京 --district 朝阳 \
     --price 500 --area 89 --bedrooms 2 --floor 中 --year 2015
-
-# JSON 输出
-fangtan analyze --city 上海 --district 浦东 \
-    --price 800 --area 120 --bedrooms 3 --json
 ```
 
-**示例输出：**
-```
-==================================================
-  房产基本信息: {'城市': '北京（一线）', '区域': '朝阳', '小区': '未指定', '总价': '500万元', '面积': '89㎡', '户型': '2居室', '楼层': '中', '建造年份': 2015}
-  价格分析: {'单价': '56180元/㎡', '每居室均价': '250.0万元', '城市能级': '一线', '市场参考': '一线城市均价4-10万/㎡', '价格定位': '✅ 处于合理区间'}
-  AI建议: 📌 一线城市房产抗跌性强，但需关注限购政策和贷款利率变化。
-  注意: 以上分析基于市场基准数据，实际价值需结合实地看房和最新成交数据。
-==================================================
-```
-
-### 2. 投资分析
+### 投资分析
 
 ```bash
-# 500万的房子，月租8000元，首付35%，利率3.5%，贷30年
 fangtan invest --price 500 --rent 8000 \
     --down-payment 35 --rate 3.5 --years 30 --appreciation 3
 ```
 
-### 3. 房贷计算
+### 房贷计算（含组合贷）
 
 ```bash
-# 商业贷款
-fangtan mortgage --price 500 --down-payment 35 --rate 3.5 --years 30
-
-# 组合贷款（公积金+商业）
 fangtan mortgage --price 500 --down-payment 35 \
     --rate 3.5 --years 30 --loan-type combined --fund-amount 80
 ```
 
-### 4. 房产评分
+### 房产评分
 
 ```bash
-# 给房源打分（0-100）
 fangtan score --location 85 --school 90 --transport 75 \
     --amenity 80 --condition 70 --value 65
 ```
 
-### 5. Python API
+### 🤖 LLM 智能建议（v0.2 新增）
+
+```bash
+# 流式输出
+fangtan ai --city 上海 --district 浦东 \
+    --price 800 --area 120 --bedrooms 3 \
+    --question "刚需家庭值得入手吗？" --stream
+
+# 未设置 API key 时自动 fallback 到规则引擎，开箱可用
+```
+
+### 🌐 启动 Web API（v0.2 新增）
+
+```bash
+fangtan serve --host 0.0.0.0 --port 8000 --reload
+# 浏览器打开 http://localhost:8000/docs
+```
+
+---
+
+## 🌐 HTTP API
+
+完整示例见 [`docs/api-examples.md`](docs/api-examples.md)。
+
+```bash
+# 基础分析
+curl -s http://localhost:8000/api/v1/analyze \
+  -H "Content-Type: application/json" \
+  -d '{"city":"北京","district":"朝阳","price":500,"area":89,"bedrooms":2}'
+
+# LLM 建议（SSE 流式）
+curl -N http://localhost:8000/api/v1/ai/advice \
+  -H "Content-Type: application/json" \
+  -d '{"property":{"city":"上海","district":"浦东","price":800,"area":120,"bedrooms":3},
+       "question":"自住为主，需要考虑学区吗？","stream":true}'
+```
+
+| 端点 | 方法 | 说明 |
+|---|---|---|
+| `/health` · `/version` | GET | 健康检查 / 版本 |
+| `/docs` · `/redoc` · `/openapi.json` | GET | API 文档 |
+| `/api/v1/analyze` | POST | 房产分析 |
+| `/api/v1/invest` | POST | 投资回报 |
+| `/api/v1/mortgage` | POST | 房贷计算 |
+| `/api/v1/score` | POST | 六维度评分 |
+| `/api/v1/ai/advice` | POST | LLM 综合建议（可流式） |
+| `/api/v1/ai/chat` | POST | 无状态多轮对话（可流式） |
+
+---
+
+## 🐳 Docker 部署
+
+```bash
+# 起 API + Redis
+docker compose up --build
+
+# 只起 API（无 Redis 缓存）
+docker build -t fangtan-ai .
+docker run -p 8000:8000 \
+  -e FANGTAN_OPENAI_API_KEY=$FANGTAN_OPENAI_API_KEY \
+  fangtan-ai
+```
+
+健康检查内置（每 30s 探测 `/health`）。
+
+---
+
+## 🐍 Python API
 
 ```python
 from fangtan.agents.property_analyzer import PropertyAnalyzer
 from fangtan.agents.investment_analyzer import InvestmentAnalyzer
 from fangtan.scoring.scorer import PropertyScorer
+from fangtan.llm import get_llm_client, build_advice_prompt
 
-# 分析房产
+# 1. 直接调用现有 agents（同步、无网络）
 analyzer = PropertyAnalyzer()
-result = analyzer.analyze(
-    city="北京", district="朝阳", price=500, area=89, bedrooms=2
-)
-print(result)
+result = analyzer.analyze(city="北京", district="朝阳", price=500, area=89, bedrooms=2)
 
-# 投资评估
-investor = InvestmentAnalyzer()
-roi = investor.analyze(
-    purchase_price=500, monthly_rent=8000,
-    down_payment_pct=0.35, loan_rate=0.035
-)
-print(roi["投资建议"])
-
-# 评分
-scorer = PropertyScorer()
-score = scorer.score(location=85, school=90, transport=75)
-print(score["grade"])  # A
+# 2. 调 LLM 拿到自然语言建议
+llm = get_llm_client()
+if llm.enabled:
+    prompt = build_advice_prompt(result, user_question="这套适合自住吗？")
+    for delta in llm.stream(prompt):
+        print(delta, end="", flush=True)
 ```
+
+---
 
 ## 🏗️ 架构
 
 ```
 fangtan-ai/
 ├── src/fangtan/
-│   ├── agents/              # AI 分析引擎
-│   │   ├── property_analyzer.py    # 房产分析
-│   │   ├── investment_analyzer.py  # 投资分析
-│   │   └── mortgage_analyzer.py    # 房贷计算
-│   ├── scoring/
-│   │   └── scorer.py              # 评分系统
-│   ├── data/
-│   │   └── models.py              # 数据模型
-│   ├── config.py                  # 城市分级/利率配置
-│   └── cli.py                     # 命令行界面
-├── tests/
-├── examples/
-└── pyproject.toml
+│   ├── agents/              # 业务引擎（房产 / 投资 / 房贷）
+│   ├── scoring/             # 六维度评分
+│   ├── data/                # 数据模型
+│   ├── llm/                 # OpenAI 兼容客户端 + 提示词
+│   ├── cache/               # 抽象缓存（内存 / Redis / 无）
+│   ├── api/                 # FastAPI 应用
+│   │   ├── routes/          #   /health, /property, /ai
+│   │   ├── auth.py          #   Bearer-token 鉴权（可选）
+│   │   ├── middleware.py    #   request_id + 结构化日志
+│   │   └── main.py          #   app factory
+│   ├── settings.py          # Pydantic-Settings 集中配置
+│   ├── logging_config.py    # structlog 配置
+│   ├── config.py            # 城市分级 / LPR / 公积金常量
+│   └── cli.py               # argparse + ai / serve 子命令
+├── tests/                   # pytest（30+ 用例，不依赖外网）
+├── docs/                    # 静态着陆页 + API 示例
+├── examples/                # 端到端调用示例
+├── Dockerfile               # 多阶段 build，非 root 运行
+├── docker-compose.yml       # api + redis
+└── .github/workflows/ci.yml # Py 3.10/3.11/3.12 矩阵 + 镜像构建
 ```
+
+---
+
+## 🧪 测试
+
+```bash
+pytest                          # 跑所有用例
+pytest --cov=fangtan            # 含覆盖率
+ruff check src tests            # lint
+```
+
+CI 默认不调用 LLM（`FANGTAN_OPENAI_API_KEY` 为空），走 fallback 路径，所以 fork 后能直接跑通。
+
+---
+
+## 🔧 配置项一览
+
+所有配置统一通过 `FANGTAN_` 前缀的环境变量或 `.env` 文件提供，详见 [`.env.example`](.env.example)：
+
+| 变量 | 默认值 | 说明 |
+|---|---|---|
+| `FANGTAN_OPENAI_API_KEY` | `""` | LLM key，留空 → fallback 规则引擎 |
+| `FANGTAN_OPENAI_BASE_URL` | `https://api.openai.com/v1` | OpenAI 兼容端点 |
+| `FANGTAN_OPENAI_MODEL` | `gpt-4o-mini` | 模型名 |
+| `FANGTAN_API_KEYS` | `""` | 逗号分隔；空 → 不鉴权 |
+| `FANGTAN_CORS_ORIGINS` | `*` | 跨域白名单 |
+| `FANGTAN_RATE_LIMIT` | `60/minute` | slowapi 限流规则 |
+| `FANGTAN_CACHE_BACKEND` | `memory` | `memory` / `redis` / `none` |
+| `FANGTAN_REDIS_URL` | `redis://localhost:6379/0` | Redis 连接 |
+| `FANGTAN_LOG_LEVEL` | `INFO` | DEBUG/INFO/WARNING/ERROR |
+| `FANGTAN_LOG_JSON` | `false` | 生产建议 `true` |
+
+---
 
 ## 🗺️ 路线图
 
-- [x] CLI 工具（房产分析、投资评估、房贷计算、评分）
+- [x] CLI 工具（房产 / 投资 / 房贷 / 评分）
+- [x] **Web API（FastAPI + SSE 流式）** ← v0.2
+- [x] **LLM 深度分析（OpenAI 兼容）** ← v0.2
+- [x] **Docker + CI** ← v0.2
 - [ ] 贝壳/链家数据集成
-- [ ] AI 深度分析（LLM 驱动的购房建议）
 - [ ] 小区对比功能
 - [ ] 政策数据库（限购/限贷/限售）
 - [ ] 价格趋势可视化
-- [ ] Web API 服务
 - [ ] 微信小程序集成
+
+---
 
 ## 🤝 贡献
 
 欢迎 PR！特别是：
+
 - 🏠 新增城市数据
-- 📊 数据源集成（贝壳/链家/安居客）
-- 🤖 AI 分析能力增强
+- 📊 数据源集成
+- 🤖 提示词工程优化（让 AI 建议更专业）
 - 🌐 多语言支持
-- 📱 Web/小程序开发
+
+---
 
 ## 📄 许可证
 
 MIT License — 自由使用、修改、分发
-
-## ⭐ 支持
-
-如果这个项目对你有帮助，点个 Star 吧！🌟
-
----
 
 > Made with ❤️ for Chinese real estate investors and buyers

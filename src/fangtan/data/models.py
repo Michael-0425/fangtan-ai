@@ -1,6 +1,5 @@
 """Data models for properties."""
 from dataclasses import dataclass, field
-from typing import Optional
 
 
 @dataclass
@@ -17,7 +16,7 @@ class Property:
     bathrooms: int = 1
     floor_level: str = ""     # 低/中/高
     total_floors: int = 0
-    year_built: Optional[int] = None
+    year_built: int | None = None
     orientation: str = ""     # 朝向
     decoration: str = ""      # 装修
     property_type: str = "住宅"  # 住宅/公寓/别墅

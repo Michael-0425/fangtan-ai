@@ -1,0 +1,36 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: fangtan-ai:latest
+    container_name: fangtan-api
+    restart: unless-stopped
+    ports:
+      - "${FANGTAN_API_PORT:-8000}:8000"
+    environment:
+      FANGTAN_OPENAI_API_KEY: "${FANGTAN_OPENAI_API_KEY:-}"
+      FANGTAN_OPENAI_BASE_URL: "${FANGTAN_OPENAI_BASE_URL:-https://api.openai.com/v1}"
+      FANGTAN_OPENAI_MODEL: "${FANGTAN_OPENAI_MODEL:-gpt-4o-mini}"
+      FANGTAN_API_KEYS: "${FANGTAN_API_KEYS:-}"
+      FANGTAN_CACHE_BACKEND: "${FANGTAN_CACHE_BACKEND:-redis}"
+      FANGTAN_REDIS_URL: "redis://redis:6379/0"
+      FANGTAN_LOG_JSON: "true"
+    depends_on:
+      - redis
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health',timeout=2).status==200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  redis:
+    image: redis:7-alpine
+    container_name: fangtan-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "no", "--save", ""]
+    volumes:
+      - redis-data:/data
+
+volumes:
+  redis-data:

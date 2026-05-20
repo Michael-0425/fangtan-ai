@@ -16,3 +16,10 @@ data/raw/
 *.csv
 .DS_Store
 Thumbs.db
+.coverage
+.coverage.*
+htmlcov/
+.pytest_cache/
+.ruff_cache/
+.tox/
+*.log

@@ -7,7 +7,7 @@ Supports:
   - 等额本息 (Equal monthly payment)
   - 等额本金 (Equal principal payment)
 """
-from fangtan.config import LPR_5Y, FUND_RATE_5Y, FUND_LOAN_LIMITS, DEFAULT_FUND_LIMIT
+from fangtan.config import DEFAULT_FUND_LIMIT, FUND_LOAN_LIMITS, FUND_RATE_5Y, LPR_5Y
 
 
 class MortgageAnalyzer:

@@ -1,43 +1,51 @@
 #!/usr/bin/env python3
-"""Run all tests and verification."""
-import sys, json
-sys.path.insert(0, '/tmp/fangtan-ai/src')
-sys.path.insert(0, '/tmp/fangtan-ai/tests')
+"""Lightweight smoke test runner — no pytest required.
 
-from fangtan import __version__
-print(f'Version: {__version__}')
+For the full test suite (API, LLM, cache) run:
+    pytest
+"""
+from __future__ import annotations
 
-from fangtan.agents.property_analyzer import PropertyAnalyzer
-from fangtan.agents.investment_analyzer import InvestmentAnalyzer
-from fangtan.agents.mortgage_analyzer import MortgageAnalyzer
-from fangtan.scoring.scorer import PropertyScorer
+import sys
+from pathlib import Path
 
-a = PropertyAnalyzer()
-r = a.analyze(city='北京', district='朝阳', price=500, area=89, bedrooms=2)
-print(f'PropertyAnalyzer: OK')
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE / "src"))
+sys.path.insert(0, str(HERE / "tests"))
 
-i = InvestmentAnalyzer()
-ir = i.analyze(purchase_price=500, monthly_rent=8000)
-print(f'InvestmentAnalyzer: OK')
+from fangtan import __version__  # noqa: E402
 
-m = MortgageAnalyzer()
-mr = m.calculate(total_price=500, fund_loan_amount=80, loan_type='combined')
-print(f'MortgageAnalyzer: OK')
+print(f"Version: {__version__}")
 
-s = PropertyScorer()
-sr = s.score(location_score=85, school_score=90, transport_score=75)
-print(f'Scorer: {sr["score"]}/100, {sr["grade"]}')
+from fangtan.agents.investment_analyzer import InvestmentAnalyzer  # noqa: E402
+from fangtan.agents.mortgage_analyzer import MortgageAnalyzer  # noqa: E402
+from fangtan.agents.property_analyzer import PropertyAnalyzer  # noqa: E402
+from fangtan.scoring.scorer import PropertyScorer  # noqa: E402
 
-from test_mortgage import test_commercial_loan, test_fund_loan, test_combined_loan
+PropertyAnalyzer().analyze(city="北京", district="朝阳", price=500, area=89, bedrooms=2)
+print("PropertyAnalyzer: OK")
+
+InvestmentAnalyzer().analyze(purchase_price=500, monthly_rent=8000)
+print("InvestmentAnalyzer: OK")
+
+MortgageAnalyzer().calculate(total_price=500, fund_loan_amount=80, loan_type="combined")
+print("MortgageAnalyzer: OK")
+
+scoring_result = PropertyScorer().score(location_score=85, school_score=90, transport_score=75)
+print(f"Scorer: {scoring_result['score']}/100, {scoring_result['grade']}")
+
+from test_mortgage import test_combined_loan, test_commercial_loan, test_fund_loan  # noqa: E402
+
 test_commercial_loan()
 test_fund_loan()
 test_combined_loan()
-print('Mortgage tests: PASS')
+print("Mortgage tests: PASS")
 
-from test_scoring import test_perfect_score, test_minimum_score, test_clamping
+from test_scoring import test_clamping, test_minimum_score, test_perfect_score  # noqa: E402
+
 test_perfect_score()
 test_minimum_score()
 test_clamping()
-print('Scoring tests: PASS')
+print("Scoring tests: PASS")
 
-print('\nALL PASS')
+print("\nALL PASS — run `pytest` for the full suite (API + LLM + cache).")
